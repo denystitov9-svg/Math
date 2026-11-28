@@ -379,6 +379,30 @@ function regenerateSession(req, userId) {
 const app = express();
 app.disable("x-powered-by");
 app.set("trust proxy", process.env.TRUST_PROXY === "1" ? 1 : false);
+const allowedFrontendOrigins = new Set([
+  process.env.FRONTEND_ORIGIN,
+  "http://127.0.0.1:5500",
+  "http://localhost:5500",
+  "https://denystitov9-svg.github.io",
+].filter(Boolean));
+
+app.use((req, res, next) => {
+  const origin = req.headers.origin;
+  if (origin && allowedFrontendOrigins.has(origin)) {
+    res.setHeader("Access-Control-Allow-Origin", origin);
+    res.setHeader("Access-Control-Allow-Credentials", "true");
+  }
+
+  res.setHeader("Vary", "Origin");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+  res.setHeader(
+    "Access-Control-Allow-Methods",
+    "GET,POST,PUT,DELETE,OPTIONS",
+  );
+
+  if (req.method === "OPTIONS") return res.sendStatus(204);
+  next();
+});
 app.use(
   helmet({
     contentSecurityPolicy: {
@@ -508,7 +532,7 @@ app.post("/api/auth/logout", requireUser, (req, res, next) => {
     if (error) return next(error);
     res.clearCookie("number-garden.sid", {
       httpOnly: true,
-      sameSite: "lax",
+      sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
       secure: process.env.NODE_ENV === "production",
     });
     res.status(204).end();
@@ -799,7 +823,7 @@ async function start() {
     store: new MongoSessionStore(mongoSessions),
     cookie: {
       httpOnly: true,
-      sameSite: "lax",
+      sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
       secure: process.env.NODE_ENV === "production",
       maxAge: 24 * 60 * 60 * 1000,
     },

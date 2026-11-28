@@ -36,8 +36,19 @@ class ApiError extends Error {
 async function api(url, options = {}) {
   const headers = { ...options.headers };
   if (options.body !== undefined) headers["Content-Type"] = "application/json";
-  const response = await fetch(url, {
-    credentials: "same-origin",
+  const configuredApiBaseUrl =
+    document
+      .querySelector('meta[name="api-base-url"]')
+      ?.content.trim()
+      .replace(/\/$/, "") || "";
+  const isLocalHost =
+    window.location.hostname === "localhost" ||
+    window.location.hostname === "127.0.0.1";
+  const apiBaseUrl = isLocalHost
+    ? "http://127.0.0.1:3000"
+    : configuredApiBaseUrl;
+  const response = await fetch(`${apiBaseUrl}${url}`, {
+    credentials: "include",
     ...options,
     headers,
   });
