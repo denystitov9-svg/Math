@@ -12,6 +12,7 @@ import session from "express-session";
 import helmet from "helmet";
 
 const root = path.dirname(fileURLToPath(import.meta.url));
+const frontendRoot = path.resolve(root, "..");
 const credentialsPath = path.join(root, ".admin-credentials.txt");
 const mongoUri = process.env.MONGODB_URI;
 const databaseName = process.env.MONGODB_DB || "number_garden";
@@ -436,12 +437,14 @@ const authLimiter = rateLimit({
   legacyHeaders: false,
 });
 
-app.get("/", (_req, res) => res.sendFile(path.join(root, "index.html")));
+app.get("/", (_req, res) =>
+  res.sendFile(path.join(frontendRoot, "index.html")),
+);
 app.get("/styles.css", (_req, res) =>
-  res.sendFile(path.join(root, "styles.css")),
+  res.sendFile(path.join(frontendRoot, "styles.css")),
 );
 app.get("/client.js", (_req, res) =>
-  res.sendFile(path.join(root, "client.js")),
+  res.sendFile(path.join(frontendRoot, "client.js")),
 );
 
 app.get("/api/auth/me", async (req, res) => {
