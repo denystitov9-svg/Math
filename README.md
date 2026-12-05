@@ -30,6 +30,21 @@ The default server address is local to this computer. To let other devices conne
 
 MongoDB Atlas is the simplest option when learners connect from multiple devices. Use a persistent MongoDB deployment and keep the connection URI out of source control.
 
+## Separate frontend and backend
+
+The frontend can be published from the repository root with GitHub Pages at `https://denystitov9-svg.github.io/Math/`. The `api-base-url` in `index.html` must point to the Render web service URL.
+
+Configure the Render web service with **Root Directory** `server`, **Build Command** `npm install`, and **Start Command** `npm start`. Set these environment variables in Render:
+
+- `HOST=0.0.0.0`
+- `NODE_ENV=production`
+- `TRUST_PROXY=1`
+- `FRONTEND_ORIGIN=https://denystitov9-svg.github.io`
+- `MONGODB_URI`, `MONGODB_DB`, and a strong `SESSION_SECRET`
+- `ADMIN_USERNAME` and `ADMIN_PASSWORD`
+
+Leave `PORT` unset; Render provides it. GitHub Pages and Render use separate origins, so sign-in depends on cross-site cookies being allowed by the browser. Strict third-party-cookie blocking may prevent sessions from working.
+
 ## Data
 
 Learner data lives in MongoDB collections. The old `data/number-garden.sqlite` file is left untouched as a backup but is not used by the app. Passwords are stored as bcrypt hashes. Learners can access only their own progress; admin endpoints require an authenticated admin account.
