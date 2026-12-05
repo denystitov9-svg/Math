@@ -16,8 +16,7 @@ const frontendRoot = path.resolve(root, "..");
 const credentialsPath = path.join(root, ".admin-credentials.txt");
 const mongoUri = process.env.MONGODB_URI;
 const databaseName = process.env.MONGODB_DB || "number_garden";
-const mongoDnsServers = process.env.MONGODB_DNS_SERVERS
-  ?.split(",")
+const mongoDnsServers = process.env.MONGODB_DNS_SERVERS?.split(",")
   .map((server) => server.trim())
   .filter(Boolean);
 if (mongoDnsServers?.length) dns.setServers(mongoDnsServers);
@@ -380,12 +379,14 @@ function regenerateSession(req, userId) {
 const app = express();
 app.disable("x-powered-by");
 app.set("trust proxy", process.env.TRUST_PROXY === "1" ? 1 : false);
-const allowedFrontendOrigins = new Set([
-  process.env.FRONTEND_ORIGIN,
-  "http://127.0.0.1:5500",
-  "http://localhost:5500",
-  "https://denystitov9-svg.github.io",
-].filter(Boolean));
+const allowedFrontendOrigins = new Set(
+  [
+    process.env.FRONTEND_ORIGIN,
+    "http://127.0.0.1:5500",
+    "http://localhost:5500",
+    "https://denystitov9-svg.github.io",
+  ].filter(Boolean),
+);
 
 app.use((req, res, next) => {
   const origin = req.headers.origin;
@@ -396,10 +397,7 @@ app.use((req, res, next) => {
 
   res.setHeader("Vary", "Origin");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type");
-  res.setHeader(
-    "Access-Control-Allow-Methods",
-    "GET,POST,PUT,DELETE,OPTIONS",
-  );
+  res.setHeader("Access-Control-Allow-Methods", "GET,POST,PUT,DELETE,OPTIONS");
 
   if (req.method === "OPTIONS") return res.sendStatus(204);
   next();
